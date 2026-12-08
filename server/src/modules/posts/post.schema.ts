@@ -12,3 +12,10 @@ export const createPostSchema = z.object({
 });
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
+
+export const getPostSchema = z.object({
+  authorId: z.string(),
+  username: z.string(),
+});
+
+export type GetPostInput = z.infer<typeof getPostSchema>;

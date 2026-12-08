@@ -10,7 +10,7 @@ export const registerSchema = z.object({
     .toLowerCase()
     .min(3)
     .max(20)
-    .regex(/^[a-z0-9]+$/, "Only letters, numbers and _ allowed")
+    .regex(/^[a-z0-9_]+$/, "Only letters, numbers and _ allowed")
     .refine((v) => !RESERVED_USERNAMES.includes(v), "Username not allowed"),
   password: z.string().min(8).max(128),
 });
