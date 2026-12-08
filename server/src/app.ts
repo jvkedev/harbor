@@ -15,7 +15,22 @@ import postRoutes from "./modules/posts/post.routes.js";
 
 const app = express();
 
-app.use(pinoHttp({ logger }));
+app.use(
+  pinoHttp({
+    logger,
+    serializers: {
+      req: (req) => ({ id: req.id, method: req.method, url: req.url }),
+      res: (res) => ({ statusCode: res.statusCode }),
+    },
+    customSuccessMessage: (req, res) =>
+      `${req.method} ${req.url} ${res.statusCode}`,
+    customErrorMessage: (req, res) =>
+      `${req.method} ${req.url} ${res.statusCode}`,
+    autoLogging: {
+      ignore: (req) => req.url === "/health",
+    },
+  }),
+);
 app.use(helmet());
 app.use(
   cors({
@@ -23,12 +38,13 @@ app.use(
     credentials: true,
   }),
 );
-app.use(cookieParser());
 
 // NOTE: Posts can be long, so this route gets its own larger body limit and must come before the global 10kb parser below.
 app.use("/api/posts", express.json({ limit: "50kb" }), postRoutes);
 
 app.use(express.json({ limit: "10kb" }));
+
+app.use(cookieParser());
 
 app.get("/", (_req, res) => {
   res.json({

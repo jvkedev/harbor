@@ -30,6 +30,10 @@ export class AppError extends Error {
     return new AppError(message, 409);
   }
 
+  static payloadTooLarge(message = "Payload Too Large") {
+    return new AppError(message, 413);
+  }
+
   static unprocessable(message = "Unprocessable Entity") {
     return new AppError(message, 422);
   }

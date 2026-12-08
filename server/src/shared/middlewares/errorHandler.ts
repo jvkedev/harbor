@@ -9,7 +9,7 @@ export const notFoundHandler: RequestHandler = (_req, _res, next) => {
 export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (res.headersSent) return next(err);
 
-  // Convert known request errors into consistent application errors.
+  // Error Normalization
   let appErr: AppError;
 
   if (err instanceof AppError) {
@@ -17,21 +17,38 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   } else if (err?.type === "entity.parse.failed") {
     appErr = AppError.badRequest("Invalid JSON");
   } else if (err?.type === "entity.too.large") {
-    appErr = new AppError("Payload too large", 413);
+    appErr = AppError.payloadTooLarge();
   } else {
     appErr = AppError.serverError("Something went wrong", err);
   }
 
-  // NOTE: Log the full error (including cause) on the server only.
-  const log = { err, path: req.path, method: req.method };
   if (appErr.statusCode >= 500) {
-    logger.error(log, "request failed");
-  } else logger.warn(log, "client error");
+    logger.error(
+      {
+        err,
+        path: req.path,
+        method: req.method,
+        statusCode: appErr.statusCode,
+      },
+      "request failed",
+    );
+  } else {
+    logger.warn(
+      {
+        path: req.path,
+        method: req.method,
+        statusCode: appErr.statusCode,
+        reason: appErr.message,
+      },
+      "client error",
+    );
+  }
 
-  // NOTE: Send only a safe message to the client, never the cause or stack.
   const message =
     appErr.statusCode < 500 ? appErr.message : "Something went wrong";
 
-  res.status(appErr.statusCode).json({ status: "error", message });
+  res.status(appErr.statusCode).json({
+    status: "error",
+    message,
+  });
 };
- 
