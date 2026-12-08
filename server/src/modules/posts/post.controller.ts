@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { AppError } from "../../shared/errors/AppError.js";
 import type { CreatePostInput } from "./post.schema.js";
-import { createPost } from "./post.service.js";
+import { createPost, getPost } from "./post.service.js";
 
 export const create: RequestHandler = async (req, res) => {
   if (!req.user) {
@@ -13,5 +13,14 @@ export const create: RequestHandler = async (req, res) => {
   res.status(201).json({
     status: "success",
     data: { post },
+  });
+};
+
+export const get: RequestHandler = async (_req, res) => {
+  const posts = await getPost();
+
+  res.status(200).json({
+    status: "success",
+    data: { posts },
   });
 };

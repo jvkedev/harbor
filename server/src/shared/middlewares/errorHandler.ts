@@ -34,3 +34,4 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
 
   res.status(appErr.statusCode).json({ status: "error", message });
 };
+ 
